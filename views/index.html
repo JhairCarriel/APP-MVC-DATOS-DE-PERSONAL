@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Personas</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif; }
+    body { margin: 0; padding: 32px 20px; background-color: #ffffff; color: #0f172a; }
+    .contenedor { max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 28px; margin: 0 0 22px 0; }
+    h2 { font-size: 18px; margin: 0 0 16px 0; }
+    .tarjeta { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px 26px; margin-bottom: 26px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
+    .campo { display: flex; flex-direction: column; margin-bottom: 16px; }
+    .campo label { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .campo input { padding: 10px 14px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; background: #ffffff; color: #0f172a; }
+    .campo input:focus { border-color: #1877f2; box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.15); }
+    .acciones { display: flex; justify-content: flex-end; }
+    button { background: #1877f2; color: #ffffff; border: none; border-radius: 8px; padding: 11px 22px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1464d0; }
+    .tabla-contenedor { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; background: #f8fafc; padding: 12px 10px; border: 1px solid #cbd5e1; }
+    td { padding: 12px 10px; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <h1>Registro de Personas</h1>
+
+    <div class="tarjeta">
+      <form id="formPersona">
+        <div class="campo">
+          <label for="Nombre">Nombre *</label>
+          <input type="text" id="Nombre" placeholder="Ej. Carlos Mendoza" required />
+        </div>
+        <div class="campo">
+          <label for="Edad">Edad</label>
+          <input type="number" id="Edad" placeholder="Ej. 32" />
+        </div>
+        <div class="campo">
+          <label for="Ciudad">Ciudad</label>
+          <input type="text" id="Ciudad" placeholder="Ej. Cuenca" />
+        </div>
+        <div class="campo">
+          <label for="Telefono">Teléfono</label>
+          <input type="text" id="Telefono" placeholder="Ej. 0987654321" />
+        </div>
+        <div class="campo">
+          <label for="Sexo">Sexo</label>
+          <input type="text" id="Sexo" placeholder="Ej. Masculino / Femenino" />
+        </div>
+        <div class="campo">
+          <label for="Email">Email</label>
+          <input type="email" id="Email" placeholder="usuario@correo.com" />
+        </div>
+        <div class="campo">
+          <label for="FechaNacimiento">Fecha de nacimiento</label>
+          <input type="date" id="FechaNacimiento" />
+        </div>
+        <div class="campo">
+          <label for="Salario">Salario</label>
+          <input type="number" step="0.01" id="Salario" placeholder="Ej. 850.00" />
+        </div>
+        <div class="campo">
+          <label for="Profesion">Profesión</label>
+          <input type="text" id="Profesion" placeholder="Ej. Arquitecto" />
+        </div>
+        <div class="acciones">
+          <button type="submit">Guardar Persona</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Personas Registradas</h2>
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Edad</th>
+              <th>Ciudad</th>
+              <th>Teléfono</th>
+              <th>Sexo</th>
+              <th>Email</th>
+              <th>Fecha nac.</th>
+              <th>Salario</th>
+              <th>Profesión</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPersonas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function cargarPersonas() {
+      const respuesta = await fetch('/api/personal');
+      const personas = await respuesta.json();
+      const tbody = document.getElementById('tablaPersonas');
+      tbody.innerHTML = '';
+
+      personas.forEach(function (p) {
+        const fila = document.createElement('tr');
+        const valores = [p.Codigo, p.Nombre, p.Edad, p.Ciudad, p.Telefono, p.Sexo, p.Email, p.FechaNacimiento, p.Salario, p.Profesion];
+        valores.forEach(function (valor) {
+          const td = document.createElement('td');
+          td.textContent = valor !== null && valor !== undefined ? valor : '';
+          fila.appendChild(td);
+        });
+        tbody.appendChild(fila);
+      });
+    }
+
+    document.getElementById('formPersona').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const datos = {
+        Nombre: document.getElementById('Nombre').value,
+        Edad: document.getElementById('Edad').value,
+        Ciudad: document.getElementById('Ciudad').value,
+        Telefono: document.getElementById('Telefono').value,
+        Sexo: document.getElementById('Sexo').value,
+        Email: document.getElementById('Email').value,
+        FechaNacimiento: document.getElementById('FechaNacimiento').value,
+        Salario: document.getElementById('Salario').value,
+        Profesion: document.getElementById('Profesion').value
+      };
+
+      const respuesta = await fetch('/api/personal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      });
+
+      if (respuesta.ok) {
+        this.reset();
+        cargarPersonas();
+      } else {
+        alert('Error al guardar: ' + (await respuesta.text()));
+      }
+    });
+
+    cargarPersonas();
+  </script>
+</body>
+</html>
