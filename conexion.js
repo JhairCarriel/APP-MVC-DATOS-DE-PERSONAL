@@ -7,9 +7,13 @@ const pool = mariadb.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || 'base01',
   connectionLimit: 5,
-  connectTimeout: 10000,
-  acquireTimeout: 20000,
-  ssl: process.env.DB_HOST ? { rejectUnauthorized: true } : undefined
+  minimumIdle: 0,
+  connectTimeout: 20000,
+  acquireTimeout: 30000,
+  idleTimeout: 60000,
+  ssl: process.env.DB_HOST
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined
 });
 
 module.exports = pool;
